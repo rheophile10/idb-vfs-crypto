@@ -15,8 +15,7 @@
 // are called, how big each one is, and which blocks changed when. They do not learn any
 // content. If the *names* matter, see `blindPath` in ./paths.ts.
 import type { BlockCodec, FileBlock } from 'idb-vfs-store';
-import * as cipher from './crypto/blockcipher/index.js';
-import { utf8, fromUtf8 } from './crypto/util.js';
+import { blockcipher as cipher, util } from 'browser-crypto';
 
 /** Extra fields the codec adds. Kept short — they are written on every single block. */
 interface SealedBlock extends FileBlock {
@@ -37,11 +36,11 @@ interface SealedBlock extends FileBlock {
  * localRbac codec omits this; it is cheap and strictly better to have.
  */
 const addressOf = (block: FileBlock): Uint8Array =>
-  utf8(`${block.path}|${block.offset}|${block.version}`);
+  util.utf8(`${block.path}|${block.offset}|${block.version}`);
 
 /**
  * Build a codec bound to a 32-byte key. Both hooks are synchronous — that requirement is
- * what forced a non-WebCrypto cipher; see ./crypto/blockcipher/noble.ts.
+ * what forced a non-WebCrypto cipher; see browser-crypto's blockcipher/noble.ts.
  */
 export function createBlockCodec(key: Uint8Array): BlockCodec {
   if (key.byteLength !== 32) throw new Error(`block key must be 32 bytes, got ${key.byteLength}`);
@@ -59,7 +58,7 @@ export function createBlockCodec(key: Uint8Array): BlockCodec {
       const sealed: SealedBlock = { ...block, data: ciphertext, _n: nonce, _e: 1 };
 
       if (block.meta !== undefined) {
-        const meta = cipher.seal(key, utf8(JSON.stringify(block.meta)), aad);
+        const meta = cipher.seal(key, util.utf8(JSON.stringify(block.meta)), aad);
         sealed._m = meta.ciphertext;
         sealed._mn = meta.nonce;
         delete sealed.meta;
@@ -78,7 +77,7 @@ export function createBlockCodec(key: Uint8Array): BlockCodec {
       const out: FileBlock = { ...block, data: cipher.open(key, sealed._n, block.data, aad) };
 
       if (sealed._m && sealed._mn) {
-        out.meta = JSON.parse(fromUtf8(cipher.open(key, sealed._mn, sealed._m, aad)));
+        out.meta = JSON.parse(util.fromUtf8(cipher.open(key, sealed._mn, sealed._m, aad)));
       }
       const scrub = out as SealedBlock;
       delete scrub._n;

@@ -10,7 +10,7 @@ import {
   type SessionIdentity,
 } from './keyring.js';
 import { BlindedVfs } from './paths.js';
-import { PROTOCOLS } from './crypto/index.js';
+import { PROTOCOLS } from './protocols.js';
 import type { Db } from './sqlite.js';
 
 const IDB_NAME = 'idb-vfs-crypto-demo';

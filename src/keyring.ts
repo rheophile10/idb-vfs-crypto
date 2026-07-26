@@ -20,12 +20,7 @@
 // That is correct, not an oversight: it holds only wrapped key material, and it must be
 // readable *before* you have the key that everything else needs.
 import { BlockStore, type FileBlock } from 'idb-vfs-store';
-import * as util from './crypto/util.js';
-import * as kdf from './crypto/kdf/index.js';
-import * as aead from './crypto/aead/index.js';
-import * as hash from './crypto/hash/index.js';
-import * as sealing from './crypto/sealing/index.js';
-import * as blockcipher from './crypto/blockcipher/index.js';
+import { util, kdf, aead, hash, sealing, blockcipher } from 'browser-crypto';
 
 /** Reserved path holding the keyring. Not a file — `Vfs` refuses to touch it. */
 export const KEYRING_PATH = '/.keyring';

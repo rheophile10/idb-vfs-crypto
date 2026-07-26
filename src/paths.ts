@@ -23,15 +23,14 @@
 //     of it was called.
 //   * Sizes, block counts and write times still leak. Blinding hides names, not shapes.
 import type { Vfs, VfsFile, WriteOptions } from 'idb-vfs-store';
-import * as hash from './crypto/hash/index.js';
-import { toHex, utf8 } from './crypto/util.js';
+import { hash, util } from 'browser-crypto';
 
 /** Where the blinded→logical directory lives. Blinded too, so it does not stand out. */
 const INDEX_PATH = '/b/index';
 
 /** Derive the blinding key from the vault key. No second secret to manage. */
 export const deriveNameKey = (dek: Uint8Array): Promise<Uint8Array> =>
-  hash.hkdf(dek, utf8('idb-vfs-crypto/names'), utf8('path-blinding'), 32);
+  hash.hkdf(dek, util.utf8('idb-vfs-crypto/names'), util.utf8('path-blinding'), 32);
 
 /** HMAC-SHA256(nameKey, path), truncated to 16 bytes — 128 bits is ample against collisions. */
 const blind = async (nameKey: Uint8Array, path: string): Promise<string> => {
@@ -42,8 +41,8 @@ const blind = async (nameKey: Uint8Array, path: string): Promise<string> => {
     false,
     ['sign'],
   );
-  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, utf8(path).slice().buffer));
-  return `/b/${toHex(mac.subarray(0, 16))}`;
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, util.utf8(path).slice().buffer));
+  return `/b/${util.toHex(mac.subarray(0, 16))}`;
 };
 
 type Directory = Record<string, string>; // blinded path -> logical path
@@ -75,7 +74,7 @@ export class BlindedVfs {
   }
 
   async #save(): Promise<void> {
-    await this.#files.write(INDEX_PATH, utf8(JSON.stringify(this.#directory ?? {})), {
+    await this.#files.write(INDEX_PATH, util.utf8(JSON.stringify(this.#directory ?? {})), {
       type: 'application/json',
       name: 'index',
     });

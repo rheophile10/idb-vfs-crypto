@@ -46,7 +46,13 @@ export { createBlockCodec } from './codec.js';
 export { openEncryptedDatabase } from './sqlite.js';
 export type { Db, OpenEncryptedDbOptions, Row, SqlValue } from './sqlite.js';
 
-/** The protocol each concern resolves to. Useful in a UI, and in a bug report. */
-export { PROTOCOLS } from './crypto/index.js';
+/**
+ * The protocol each concern resolves to. Useful in a UI, and in a bug report.
+ *
+ * Deliberately a subset of browser-crypto's own PROTOCOLS: that package also carries
+ * Ed25519 signing, which this project has no use for. Reporting a protocol we never invoke
+ * would be a small lie in exactly the place someone goes looking for the truth.
+ */
+export { PROTOCOLS } from './protocols.js';
 
 export { BlindedVfs, deriveNameKey } from './paths.js';

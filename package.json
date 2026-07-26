@@ -10,19 +10,18 @@
   "types": "./src/index.ts",
   "scripts": {
     "embed": "node embed.mjs",
-    "//dep": "idb-vfs-store is a file: dependency whose dist/ is gitignored, so a fresh checkout has to build it before anything here resolves.",
-    "dep": "npm --prefix ../idb-vfs-store run build:lib",
+    "//dep": "idb-vfs-store and browser-crypto are file: dependencies whose dist/ is gitignored, so a fresh checkout has to build them before anything here resolves.",
+    "dep": "npm --prefix ../idb-vfs-store run build:lib && npm --prefix ../../browser-crypto run build:lib",
     "typecheck": "npm run dep && tsc --noEmit",
     "dev": "npm run dep && node embed.mjs && vite",
     "build": "npm run dep && node embed.mjs && tsc --noEmit && vite build",
-    "//test": "The vendored VFS files are plain .js, so tsc does not emit them — they are copied alongside the compiled output.",
+    "//test": "The vendored VFS files are plain .js, so tsc does not emit them \u2014 they are copied alongside the compiled output.",
     "test": "npm run dep && node embed.mjs && tsc -p tsconfig.test.json && cp src/wasm.js src/EncryptedIDBVFS.js src/EncryptingIDBContext.js .build-test/ && node --test test/crypto.test.mjs",
     "test:e2e": "npm run build && node --test test/e2e.test.mjs"
   },
   "dependencies": {
-    "@noble/ciphers": "2.1.1",
     "@vlcn.io/wa-sqlite": "^0.22.0",
-    "hash-wasm": "^4.12.0",
+    "browser-crypto": "file:../../browser-crypto",
     "idb-vfs-store": "file:../idb-vfs-store"
   },
   "devDependencies": {
