@@ -5,7 +5,11 @@
   "type": "module",
   "description": "Encryption at rest for the IndexedDB VFS: one key over media, documents and a demand-paged SQLite database, unlocked by passcode (Argon2id) or by a session X25519 keypair.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./lib": {
+      "types": "./dist/lib.d.ts",
+      "default": "./dist/lib.js"
+    }
   },
   "types": "./src/index.ts",
   "scripts": {
@@ -17,7 +21,8 @@
     "build": "npm run dep && node embed.mjs && tsc --noEmit && vite build",
     "//test": "The vendored VFS files are plain .js, so tsc does not emit them \u2014 they are copied alongside the compiled output.",
     "test": "npm run dep && node embed.mjs && tsc -p tsconfig.test.json && cp src/wasm.js src/EncryptedIDBVFS.js src/EncryptingIDBContext.js .build-test/ && node --test test/crypto.test.mjs",
-    "test:e2e": "npm run build && node --test test/e2e.test.mjs"
+    "test:e2e": "npm run build && node --test test/e2e.test.mjs",
+    "build:lib": "tsc -p tsconfig.build.json && cp src/EncryptedIDBVFS.js src/EncryptingIDBContext.js src/EncryptedIDBVFS.d.ts dist/"
   },
   "dependencies": {
     "@vlcn.io/wa-sqlite": "^0.22.0",
@@ -30,5 +35,9 @@
     "typescript": "^5.6.0",
     "vite": "^5.4.0",
     "vite-plugin-singlefile": "^2.0.0"
-  }
+  },
+  "files": [
+    "dist",
+    "src"
+  ]
 }

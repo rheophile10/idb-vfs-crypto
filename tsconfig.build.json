@@ -1,0 +1,20 @@
+// Emits the wasm-free entry (src/lib.ts and its imports) to dist/, so a sibling project can
+// depend on the vault without inheriting a second copy of the SQLite wasm.
+//
+// src/index.ts is deliberately NOT built: it re-exports sqlite.ts, which imports the inlined
+// binary. The demo in this repo uses the TypeScript source directly via vite, so nothing
+// here needs the full barrel compiled.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true,
+    "sourceMap": true,
+    // The vendored VFS is plain JavaScript with a hand-written .d.ts beside it.
+    "allowJs": false
+  },
+  "include": [],
+  "files": ["src/lib.ts"]
+}
