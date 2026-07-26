@@ -1,0 +1,35 @@
+{
+  "name": "idb-vfs-crypto",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Encryption at rest for the IndexedDB VFS: one key over media, documents and a demand-paged SQLite database, unlocked by passcode (Argon2id) or by a session X25519 keypair.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "embed": "node embed.mjs",
+    "//dep": "idb-vfs-store is a file: dependency whose dist/ is gitignored, so a fresh checkout has to build it before anything here resolves.",
+    "dep": "npm --prefix ../idb-vfs-store run build:lib",
+    "typecheck": "npm run dep && tsc --noEmit",
+    "dev": "npm run dep && node embed.mjs && vite",
+    "build": "npm run dep && node embed.mjs && tsc --noEmit && vite build",
+    "//test": "The vendored VFS files are plain .js, so tsc does not emit them — they are copied alongside the compiled output.",
+    "test": "npm run dep && node embed.mjs && tsc -p tsconfig.test.json && cp src/wasm.js src/EncryptedIDBVFS.js src/EncryptingIDBContext.js .build-test/ && node --test test/crypto.test.mjs",
+    "test:e2e": "npm run build && node --test test/e2e.test.mjs"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.1.1",
+    "@vlcn.io/wa-sqlite": "^0.22.0",
+    "hash-wasm": "^4.12.0",
+    "idb-vfs-store": "file:../idb-vfs-store"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.0.0",
+    "playwright": "^1.47.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.0",
+    "vite-plugin-singlefile": "^2.0.0"
+  }
+}
