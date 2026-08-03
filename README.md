@@ -133,6 +133,37 @@ the one operation here that is O(data) rather than O(keys), and it includes any 
 database in the store — close the connection first, since rewriting pages under a live pager
 will corrupt it.
 
+## Repo layout this expects
+
+It depends on siblings by **relative path**, so a lone clone will not install. The paths
+assume this arrangement, which mirrors how the shelves sit on disk:
+
+```
+projects/
+  browser-crypto/                     the shared crypto stack
+  browser-vfs/
+    idb-vfs-store/                    files and media in IndexedDB
+    idb-vfs-crypto/                   encryption at rest over that store
+  browser-webrtc/
+    rtc-invite/                       peer-to-peer rendezvous
+  offline-browser-apps/
+    chat/                             typed messages over the lot
+```
+
+```sh
+mkdir -p projects/browser-vfs projects/browser-webrtc projects/offline-browser-apps
+cd projects
+git clone https://github.com/rheophile10/browser-crypto.git
+git clone https://github.com/rheophile10/idb-vfs-store.git   browser-vfs/idb-vfs-store
+git clone https://github.com/rheophile10/idb-vfs-crypto.git  browser-vfs/idb-vfs-crypto
+git clone https://github.com/rheophile10/rtc-invite.git      browser-webrtc/rtc-invite
+git clone https://github.com/rheophile10/chat.git            offline-browser-apps/chat
+```
+
+Each dependency ships as TypeScript and is consumed from a built `dist/`, which is
+gitignored — so `npm run dep` builds the siblings before anything here resolves. `npm test`
+and `npm run build` run it for you.
+
 ## Layout
 
 | file | |
